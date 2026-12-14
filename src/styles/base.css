@@ -1,0 +1,55 @@
+/* iPropre, maquette de refonte (version 2). Couleurs, typographie, puis composants. */
+
+:root {
+  --noir: #000;
+  --graphite: #161616;
+  --blanc: #fff;
+  --brume: #efefec;
+  --gris: #55565a;
+  --filet: #d6d6d3;
+  --or: #f5ac0f;          /* or du logo */
+  --or-texte: #855a00;    /* or lisible sur fond blanc */
+  --erreur: #a3231b;
+  --titre: var(--font-titre), "Arial Narrow", Arial, sans-serif;
+  --texte: var(--font-texte), "Segoe UI", Arial, sans-serif;
+  --marge: clamp(20px, 5vw, 72px);
+  --haut: 92px;
+  --ease: cubic-bezier(.2, .7, .15, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: var(--haut); -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 1.125rem/1.6 var(--texte); color: var(--noir); background: var(--blanc); overflow-x: clip; }
+img, svg { display: block; max-width: 100%; }
+figure { margin: 0; }
+a { color: inherit; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+p { margin: 0 0 1em; max-width: 66ch; text-wrap: pretty; }
+h1, h2, h3 { font-family: var(--titre); font-stretch: 80%; font-weight: 800; line-height: .98; margin: 0 0 .4em; letter-spacing: -.01em; text-wrap: balance; overflow-wrap: break-word; }
+h1 { font-size: clamp(2.8rem, 7vw, 6.4rem); }
+h2 { font-size: clamp(2.4rem, 6vw, 5.2rem); }
+h3 { font-size: clamp(1.45rem, 2.2vw, 2rem); line-height: 1.05; }
+ul, ol { padding: 0; margin: 0; }
+:focus-visible { outline: 3px solid var(--or); outline-offset: 3px; }
+.wrap { width: min(1360px, 100% - 2 * var(--marge)); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -80px; z-index: 100; background: var(--or); color: var(--noir); padding: 10px 16px; font-weight: 700; }
+.skip:focus { top: 12px; }
+
+/* Une photo qui ne charge pas (hors ligne) laisse voir l'aigle sur fond sombre */
+.hero-media, .slide-media, .eco-media, .photo, .sub-img { background: var(--graphite) url("/aigle.svg") center / auto 56% no-repeat; }
+img.ph { width: 100%; height: 100%; object-fit: cover; }
+img.ph.ph-off { opacity: 0; }
+
+/* Boutons */
+.btn { --fill: var(--noir); --on: var(--blanc); display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 24px; border: 2px solid currentColor; border-radius: 999px; font: 700 1.05rem/1.2 var(--texte); text-decoration: none; text-align: center; cursor: pointer;
+  background: linear-gradient(var(--fill), var(--fill)) no-repeat 50% 100% / 100% 0%; transition: background-size .35s var(--ease), color .25s, border-color .25s, transform .15s; }
+.btn.btn:hover, .btn.btn:focus-visible { background-size: 100% 100%; color: var(--on); border-color: var(--fill); }
+.btn:active { transform: scale(.97); }
+.btn-big { min-height: 60px; padding: 15px 32px; font-size: 1.12rem; }
+.btn-gold { color: var(--noir); border-color: var(--or); background-color: var(--or); --fill: var(--noir); --on: var(--blanc); }
+.site-header .btn-gold, .hero-home .btn-gold, .hero-page .btn-gold, .section-dark .btn-gold, .showcase .btn-gold, .contact .btn-gold { --fill: var(--blanc); --on: var(--noir); }
+.btn-dark { color: var(--blanc); border-color: var(--noir); background-color: var(--noir); --fill: var(--or); --on: var(--noir); }
+.btn-line { color: var(--noir); }
+.hero-home .btn-line, .section-dark .btn-line, .banner .btn-line { color: var(--blanc); --fill: var(--blanc); --on: var(--noir); }
+.actions { display: flex; flex-wrap: wrap; gap: 14px; }
+

@@ -1,0 +1,75 @@
+/* Ajouts de la version Next.js : chargement, photo floutée, en-tête, panneaux, pied de page. */
+
+/* ---------- Écran de chargement : le logo au centre ---------- */
+.preloader { position: fixed; inset: 0; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 36px; background: var(--noir); animation: secours .5s 9s forwards; }
+.preloader-logo { position: relative; height: min(42svh, 300px); aspect-ratio: 2082 / 3063; transition: transform .8s var(--ease); }
+.preloader-logo img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.preloader-logo .pale { opacity: .16; }
+.preloader-barre { width: 168px; height: 2px; overflow: hidden; background: #2b2b2b; }
+.preloader-barre span { display: block; height: 100%; background: var(--or); transform-origin: left; }
+.preloader.sort { opacity: 0; visibility: hidden; transition: opacity .6s var(--ease) .2s, visibility 0s .8s; }
+.preloader.sort .preloader-logo { transform: scale(1.14); }
+html:not(.js) .preloader { display: none; }
+@keyframes secours { to { opacity: 0; visibility: hidden; } }
+@keyframes monte-logo { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+@keyframes avance { from { transform: scaleX(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .preloader-logo .plein { animation: monte-logo 1.6s cubic-bezier(.55, .1, .3, 1) both; }
+  .preloader-barre span { animation: avance 1.8s cubic-bezier(.55, .1, .3, 1) both; }
+}
+/* Les animations d'entrée attendent que le logo soit parti. */
+html.js:not(.pret) :is(.hero-home h1 span, .aigle-corps, .aigle-oeil, .hero-media img, .hero-fond img) { animation-play-state: paused; }
+
+/* ---------- Accueil : photo de fond floutée ---------- */
+.hero-home { position: relative; min-height: 100svh; margin-top: calc(-1 * var(--haut)); padding-top: var(--haut); }
+.hero-fond { position: absolute; inset: 0; overflow: hidden; }
+/* Réglages du flou : augmenter « blur » pour flouter plus, « brightness » pour éclaircir. */
+.hero-fond img { filter: blur(3.5px) brightness(.84); transform: scale(1.04); }
+.hero-fond::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.72), rgba(0,0,0,.38) 52%, rgba(0,0,0,.08)), linear-gradient(0deg, rgba(0,0,0,.78), transparent 30%); }
+.hero-home > .wrap, .hero-home > .hero-rail { position: relative; }
+/* Écrans étroits : le texte occupe toute la largeur, le voile aussi. */
+@media (max-width: 860px), (max-aspect-ratio: 1 / 1) { .hero-fond::after { background: linear-gradient(rgba(0,0,0,.3), rgba(0,0,0,.55) 40%, rgba(0,0,0,.82)); } }
+.hero-home .hero-rail, .hero-home .hero-rail li + li { border-color: rgba(255,255,255,.18); }
+@media (prefers-reduced-motion: no-preference) { .hero-fond img { animation: mise-au-point 2.2s var(--ease) both; } }
+@keyframes mise-au-point { from { transform: scale(1.18); } }
+
+/* ---------- En-tête : transparent sur la grande photo, givré ensuite ---------- */
+.site-header { transition: background-color .35s; }
+.site-header.scrolled { background: rgba(0,0,0,.84); -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2); }
+.site-header.transparent { background: linear-gradient(rgba(0,0,0,.6), rgba(0,0,0,0)); }
+.site-header.transparent::after { background: rgba(255,255,255,.14); }
+@media (max-width: 1100px) {
+  /* Le menu mobile est un enfant de l'en-tête : il lui faut un fond plein. */
+  .site-header.scrolled { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--noir); }
+}
+html:not(.js) .hero-home { margin-top: 0; padding-top: 0; }
+
+/* ---------- Fondu entre les pages ---------- */
+@media (prefers-reduced-motion: no-preference) { .page { animation: apparaitre .45s var(--ease) backwards; } }
+@keyframes apparaitre { from { opacity: 0; } }
+
+/* ---------- Nos services : trois grands panneaux photo ---------- */
+.panneaux { display: flex; gap: 4px; min-height: min(760px, 86svh); background: var(--noir); padding-block: 4px; }
+.panneau { position: relative; flex: 1 1 0; min-width: 0; display: flex; align-items: flex-end; overflow: hidden; color: var(--blanc); transition: flex-grow .6s var(--ease); }
+.panneau:hover, .panneau:focus-within { flex-grow: 1.45; }
+.panneau-fond { position: absolute; inset: 0; background: var(--graphite) url("/aigle.svg") center / auto 56% no-repeat; }
+.panneau-fond img { transition: transform 1.2s var(--ease); }
+.panneau:hover .panneau-fond img, .panneau:focus-within .panneau-fond img { transform: scale(1.07); }
+.panneau::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(0,0,0,.05) 15%, rgba(0,0,0,.66) 52%, rgba(0,0,0,.94)); pointer-events: none; }
+.panneau-texte { position: relative; z-index: 1; width: min(460px, 100%); padding: clamp(24px, 3vw, 44px); }
+.panneau h2 { font-size: clamp(2.2rem, 3.4vw, 3.4rem); }
+.panneau .btn-gold { --fill: var(--blanc); --on: var(--noir); }
+@media (max-width: 900px) {
+  .panneaux { flex-direction: column; }
+  .panneau { min-height: 520px; }
+}
+
+/* ---------- Pied de page : le nom en très grand ---------- */
+.site-footer { padding-bottom: 0; overflow: hidden; }
+.foot-geant { margin: 28px 0 0; padding-bottom: .1em; max-width: none; text-align: center; white-space: nowrap; user-select: none; font: 800 clamp(6rem, 27vw, 26rem)/.92 var(--titre); font-stretch: 80%; letter-spacing: -.02em; background: linear-gradient(#404040, #111); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+/* ---------- Mention « maquette » : une languette sur le bord droit, qui ne couvre rien ---------- */
+.badge-maquette { position: fixed; right: 0; top: 50%; translate: 0 -50%; z-index: 30; margin: 0; padding: 10px 2px; writing-mode: vertical-rl; border: 1px solid rgba(255,255,255,.28); border-right: 0; border-radius: 8px 0 0 8px; background: rgba(0,0,0,.82); color: var(--blanc); font: 600 .68rem/1.4 var(--texte); pointer-events: none; }
+
+/* La recherche du menu est un vrai bouton (et non plus un lien). */
+button.nav-link { background: none; border: 0; color: inherit; cursor: pointer; text-align: left; }

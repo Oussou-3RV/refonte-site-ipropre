@@ -1,0 +1,44 @@
+/* Services disponibles : cartes empilées */
+.services-deck { overflow: hidden; padding-block: clamp(44px, 5vw, 72px); }
+.deck-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: clamp(32px, 5vw, 88px); align-items: center; }
+.deck-intro { font-size: 1.2rem; }
+.deck-list { list-style: none; margin-bottom: 32px; }
+.deck-list li { border-top: 2px solid var(--noir); }
+.deck-list button { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 62px; padding: 12px 2px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: 800 clamp(1.3rem, 2.2vw, 1.85rem)/1.1 var(--titre); font-stretch: 82%; transition: padding .3s var(--ease), color .25s; }
+.deck-list button::after { content: ""; flex: none; width: 14px; height: 14px; background: var(--or); transform: rotate(45deg) scale(0); transition: transform .3s var(--ease); }
+.deck-list button:hover { padding-left: 12px; color: var(--or-texte); }
+.deck-list button[aria-pressed="true"]::after { transform: rotate(45deg) scale(1); }
+.deck { min-width: 0; }
+.deck-stage { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.js .deck-stage { grid-template-columns: minmax(0, 1fr); padding: 34px clamp(14px, 3.4vw, 48px) 28px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.card { display: flex; flex-direction: column; background: var(--graphite); color: var(--blanc); border-radius: 28px; padding: clamp(12px, 1.8vw, 24px); box-shadow: 0 30px 60px -24px rgba(0,0,0,.5); }
+.js .card { grid-area: 1 / 1; z-index: 1; transform-origin: 50% 90%; transition: transform .55s var(--ease), opacity .4s, filter .4s; }
+.js .card[data-pos="0"] { z-index: 5; cursor: grab; }
+.js .card[data-pos="1"] { z-index: 3; transform: translate(3%, -12px) rotate(5deg) scale(.97); filter: brightness(.82); }
+.js .card[data-pos="2"] { z-index: 2; transform: translate(-3.5%, -4px) rotate(-6deg) scale(.95); filter: brightness(.68); }
+.js .card[data-pos="3"] { z-index: 1; transform: translate(0, -24px) rotate(1deg) scale(.92); filter: brightness(.55); }
+.js .deck:not(.in) .card { transform: none; }
+.js .card.fly { z-index: 8; transform: translate(calc(var(--sens) * 108%), 2%) rotate(calc(var(--sens) * 13deg)); filter: none; opacity: .9; transition-duration: .3s; }
+.js .card.fly.sous { z-index: 0; }
+.js .card.drag { z-index: 8; cursor: grabbing; transition: none; transform: translate(var(--dx), 0) rotate(var(--rot)); }
+.card-media { position: relative; overflow: hidden; border-radius: 16px; aspect-ratio: 16 / 9; background: #000 url("/aigle.svg") center / auto 56% no-repeat; pointer-events: none; }
+.card-media img { position: absolute; inset: 0; }
+.card-kicker { margin: 18px 4px 6px; font: 600 .82rem/1.2 var(--texte); letter-spacing: .18em; text-transform: uppercase; color: var(--or); }
+.card h3 { margin: 0 4px 8px; font-size: clamp(1.8rem, 3vw, 2.7rem); }
+.card p:last-child { margin: 0 4px 4px; color: #cfcfcc; font-size: 1.02rem; line-height: 1.5; }
+.deck-bubble { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .js .deck-bubble { display: grid; place-items: center; position: absolute; left: 0; top: 0; z-index: 10; width: 104px; height: 104px; margin: -52px 0 0 -52px; border-radius: 50%; background: var(--or); color: var(--noir); font: 700 .82rem var(--texte); letter-spacing: .16em; text-transform: uppercase; pointer-events: none; opacity: 0; scale: .4; transition: opacity .2s, scale .3s var(--ease), translate .16s ease-out; }
+  .js .deck-bubble.show { opacity: 1; scale: 1; }
+  .js .card[data-pos="0"].over { cursor: none; }
+}
+.deck-controls { display: none; justify-content: center; gap: 16px; margin-top: 8px; }
+.js .deck-controls { display: flex; }
+.deck-btn { display: grid; place-items: center; width: 60px; height: 60px; padding: 0; border: 2px solid var(--noir); border-radius: 50%; background: var(--blanc); color: var(--noir); cursor: pointer; transition: background-color .25s, color .25s, border-color .25s, transform .15s; }
+.deck-btn:hover { background: var(--noir); color: var(--blanc); }
+.deck-btn:active { transform: scale(.94); }
+.deck-btn svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.deck-pause[aria-pressed="true"] { background: var(--or); border-color: var(--or); color: var(--noir); }
+@media (max-width: 560px) { .card-media { aspect-ratio: 4 / 3; } .js .deck-stage { padding-inline: 20px; } .js .card[data-pos="1"] { transform: translate(2%, -12px) rotate(3deg) scale(.96); } .js .card[data-pos="2"] { transform: translate(-2%, -4px) rotate(-3.5deg) scale(.95); } .js .deck:not(.in) .card { transform: none; } .deck-btn { width: 54px; height: 54px; } }
+@media (max-width: 900px) { .deck-in { grid-template-columns: minmax(0, 1fr); } .deck-list { display: none; } .deck-text .btn { display: none; } .deck-intro { margin-bottom: 0; } }
+
