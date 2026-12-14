@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Aigle } from '@/components/Aigle';
 import { Compteur } from '@/components/Compteur';
 import { FormulaireSoumission } from '@/components/Formulaires';
 import { Photo } from '@/components/Photo';
@@ -16,7 +15,6 @@ export default function Accueil() {
         {/* La photo de fond, floutée par le CSS. Pour la changer : la clé « couloir » (voir data/photos.ts). */}
         <div className="hero-fond" aria-hidden="true"><Photo cle="couloir" prioritaire decorative /></div>
         <div className="wrap hero-in">
-          <Aigle />
           <div className="hero-copy">
             <h1><span>Votre leader</span> <span>en entretien</span> <span>ménager</span></h1>
             <p className="lead">Nettoyage commercial, gestion des édifices, consultations et formations&nbsp;: iPropre est votre partenaire dans votre succès.</p>

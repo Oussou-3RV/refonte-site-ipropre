@@ -1,11 +1,11 @@
 'use client';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { PHOTOS } from '@/data/photos';
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 import { SERVICES } from '@/data/services';
 import { SITE } from '@/data/site';
 import { Icone } from './Icone';
+import { Photo } from './Photo';
 import { FenetreRecherche } from './Recherche';
 
 const mobile = () => window.matchMedia('(max-width: 1100px)').matches;
@@ -17,6 +17,9 @@ export function Header() {
   const [recherche, setRecherche] = useState(false);
   const [defile, setDefile] = useState(false);
   const bloc = useRef<HTMLLIElement>(null);
+  const piste = useRef<HTMLDivElement>(null);
+  const [survol, setSurvol] = useState<number | null>(null);
+  const [pastille, setPastille] = useState<{ x: number; largeur: number } | null>(null);
 
   const fermer = useCallback(() => {
     setMenu(false);
@@ -34,6 +37,7 @@ export function Header() {
   // Changer de page referme tout.
   useEffect(() => {
     fermer();
+    setSurvol(null);
     setRecherche(false);
   }, [chemin, fermer]);
 
@@ -57,57 +61,86 @@ export function Header() {
     };
   }, [fermer]);
 
+  // La pastille blanche glisse vers le lien survolé, sinon revient sur la page en cours.
+  const rang = chemin === '/' ? 0 : chemin.startsWith('/nos-services') ? 1 : chemin === '/a-propos' ? 2 : chemin === '/soumission' ? 3 : null;
+  const vise = survol ?? (sous ? 1 : rang);
+
+  useEffect(() => {
+    const conteneur = piste.current!;
+    const mesurer = () => {
+      const element = vise === null ? null : conteneur.querySelectorAll<HTMLElement>('.nav-list > li')[vise];
+      setPastille(element ? { x: element.offsetLeft, largeur: element.offsetWidth } : null);
+    };
+    mesurer();
+    const observateur = new ResizeObserver(mesurer);
+    observateur.observe(conteneur);
+    return () => observateur.disconnect();
+  }, [vise]);
+
+  const survoler = (i: number) => (ev: PointerEvent) => ev.pointerType === 'mouse' && !mobile() && setSurvol(i);
+  const classe = (i: number, base = '') => [base, pastille && vise === i && 'sous'].filter(Boolean).join(' ') || undefined;
+
   const courant = (href: string) => (chemin === href ? ('page' as const) : undefined);
-  const transparent = chemin === '/' && !defile && !menu;
-  const classes = ['site-header', defile && 'scrolled', transparent && 'transparent'].filter(Boolean).join(' ');
+  const classes = ['site-header', defile && 'scrolled', menu && 'menu-ouvert'].filter(Boolean).join(' ');
 
   return (
     <>
       <header className={classes}>
-        <div className="wrap header-in">
-          <Link className="logo" href="/" aria-label="iPropre, accueil">
-            <img src="/logo-blanc.svg" width={208} height={306} alt="iPropre" />
+        <div className="header-in">
+          <Link className="logo" href="/" aria-label="iPropre, accueil" onClick={fermer}>
+            <img src="/logo-horizontal.svg" width={6958} height={2432} alt="iPropre" />
           </Link>
-          <button className="burger" type="button" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
-            <span /><span /><span /><span className="sr">Menu</span>
-          </button>
+
           <nav id="menu" className={menu ? 'nav open' : 'nav'} aria-label="Navigation principale">
-            <ul className="nav-list">
-              <li><Link className="nav-link" href="/" aria-current={courant('/')} onClick={fermer}>Accueil</Link></li>
-              <li
-                ref={bloc}
-                className={chemin.startsWith('/nos-services') ? 'has-sub is-current' : 'has-sub'}
-                onPointerEnter={(ev) => ev.pointerType === 'mouse' && !mobile() && setSous(true)}
-                onPointerLeave={(ev) => ev.pointerType === 'mouse' && !mobile() && setSous(false)}
-                onBlur={(ev) => !mobile() && !ev.currentTarget.contains(ev.relatedTarget) && setSous(false)}
-              >
-                <Link className="nav-link" href="/nos-services" aria-current={courant('/nos-services')} onClick={fermer}>Nos services</Link>
-                <button className="sub-toggle" type="button" aria-expanded={sous} aria-controls="sous-menu" aria-label="Afficher les trois services" onClick={() => setSous(!sous)}>
-                  <Icone nom="chevron" />
-                </button>
-                <ul id="sous-menu" className={sous ? 'sub open' : 'sub'}>
-                  {SERVICES.map((s) => (
-                    <li key={s.href}>
-                      <Link href={s.href} aria-current={courant(s.href)} onClick={fermer}>
-                        <span className="sub-img" aria-hidden="true">
-                          <img className="ph" src={`https://images.unsplash.com/photo-${PHOTOS[s.photo].id}?auto=format&fit=crop&w=160&h=120&q=60`} alt="" loading="lazy" />
-                        </span>
-                        <span>{s.nom}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </li>
-              <li><Link className="nav-link" href="/a-propos" aria-current={courant('/a-propos')} onClick={fermer}>À propos</Link></li>
-              <li><Link className="nav-link" href="/soumission" aria-current={courant('/soumission')} onClick={fermer}>Soumission</Link></li>
-              <li>
-                <button type="button" className="nav-link search-open" onClick={() => { fermer(); setRecherche(true); }}>
-                  <Icone nom="search" /><span>Recherche</span>
-                </button>
-              </li>
-            </ul>
-            <a className="btn btn-gold header-cta" href={SITE.rendezVous} target="_blank" rel="noopener">Prendre rendez-vous</a>
+            <div ref={piste} className="nav-track" onPointerLeave={() => setSurvol(null)}>
+              <span className="nav-pill" aria-hidden="true" style={pastille ? { width: pastille.largeur, transform: `translateX(${pastille.x}px)`, opacity: 1 } : undefined} />
+              <ul className={pastille ? 'nav-list mesuree' : 'nav-list'}>
+                <li className={classe(0)} onPointerEnter={survoler(0)}>
+                  <Link className="nav-link" href="/" aria-current={courant('/')} onClick={fermer}>Accueil</Link>
+                </li>
+                <li
+                  ref={bloc}
+                  className={classe(1, chemin.startsWith('/nos-services') ? 'has-sub is-current' : 'has-sub')}
+                  onPointerEnter={(ev) => { survoler(1)(ev); if (ev.pointerType === 'mouse' && !mobile()) setSous(true); }}
+                  onPointerLeave={(ev) => ev.pointerType === 'mouse' && !mobile() && setSous(false)}
+                  onBlur={(ev) => !mobile() && !ev.currentTarget.contains(ev.relatedTarget) && setSous(false)}
+                >
+                  <Link className="nav-link" href="/nos-services" aria-current={courant('/nos-services')} onClick={fermer}>Nos services</Link>
+                  <button className="sub-toggle" type="button" aria-expanded={sous} aria-controls="sous-menu" aria-label="Afficher les trois services" onClick={() => setSous(!sous)}>
+                    <Icone nom="chevron" />
+                  </button>
+                  <ul id="sous-menu" className={sous ? 'sub open' : 'sub'}>
+                    {SERVICES.map((s) => (
+                      <li key={s.href}>
+                        <Link href={s.href} aria-current={courant(s.href)} onClick={fermer}>
+                          <span className="sub-img" aria-hidden="true"><Photo cle={s.photo} sizes="260px" decorative /></span>
+                          <strong>{s.nom}</strong>
+                          <small>{s.resume}</small>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+                <li className={classe(2)} onPointerEnter={survoler(2)}>
+                  <Link className="nav-link" href="/a-propos" aria-current={courant('/a-propos')} onClick={fermer}>À propos</Link>
+                </li>
+                <li className={classe(3)} onPointerEnter={survoler(3)}>
+                  <Link className="nav-link" href="/soumission" aria-current={courant('/soumission')} onClick={fermer}>Soumission</Link>
+                </li>
+              </ul>
+            </div>
+            <a className="btn btn-gold btn-big menu-cta" href={SITE.rendezVous} target="_blank" rel="noopener">Prendre rendez-vous</a>
           </nav>
+
+          <div className="header-actions">
+            <button type="button" className="search-open" aria-label="Recherche" onClick={() => { fermer(); setRecherche(true); }}>
+              <Icone nom="search" />
+            </button>
+            <a className="btn btn-gold header-cta" href={SITE.rendezVous} target="_blank" rel="noopener">Prendre rendez-vous</a>
+            <button className="burger" type="button" aria-expanded={menu} aria-controls="menu" onClick={() => setMenu(!menu)}>
+              <span /><span /><span className="sr">Menu</span>
+            </button>
+          </div>
         </div>
       </header>
       <FenetreRecherche ouverte={recherche} onFermer={fermerRecherche} />

@@ -1,10 +1,10 @@
 import type { ClePhoto } from './photos';
 
 export const SERVICES = [
-  { href: '/nos-services/nettoyage-commercial', nom: 'Nettoyage commercial', photo: 'menage' },
-  { href: '/nos-services/consulting-et-formations', nom: 'Consulting et Formations', photo: 'formation' },
-  { href: '/nos-services/gestion-des-edifices', nom: 'Gestion des Édifices', photo: 'technique' },
-] as const satisfies ReadonlyArray<{ href: string; nom: string; photo: ClePhoto }>;
+  { href: '/nos-services/nettoyage-commercial', nom: 'Nettoyage commercial', photo: 'menage', resume: 'Planchers, vitres et tapis' },
+  { href: '/nos-services/consulting-et-formations', nom: 'Consulting et Formations', photo: 'formation', resume: 'Des programmes sur mesure pour votre équipe' },
+  { href: '/nos-services/gestion-des-edifices', nom: 'Gestion des Édifices', photo: 'technique', resume: 'Maintenance, suivi et réparations' },
+] as const satisfies ReadonlyArray<{ href: string; nom: string; photo: ClePhoto; resume: string }>;
 
 export const DIAPOS = [
   { href: '/nos-services/nettoyage-commercial', titre: 'Nettoyage commercial', photo: 'menage', lien: 'Découvrir le nettoyage commercial',
