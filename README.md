@@ -10,13 +10,6 @@ npm install     # une seule fois : télécharge les dépendances
 npm run dev     # puis ouvrir http://localhost:3000
 ```
 
-Avant de publier une modification, vérifier que tout compile :
-
-```bash
-npm run build
-npm run typecheck
-```
-
 ## Où se trouve quoi
 
 | Dossier | Contenu |
@@ -35,24 +28,6 @@ npm run typecheck
 - Une photo : `src/data/photos.ts`
 - La photo floutée de l'accueil : `cle="couloir"` dans `src/app/page.tsx` (essayer `"cirage"`), réglage du flou dans `src/styles/nouveautes.css`
 
-## Envoyer sur GitHub
-
-Créer sur GitHub un dépôt **vide** (sans README), de préférence privé, puis :
-
-```bash
-git remote add origin https://github.com/VOTRE-NOM/ipropre-site.git
-git push -u origin main
-```
-
-## Déployer avec Vercel
-
-1. Sur [vercel.com](https://vercel.com), « Add New » puis « Project », et importer le dépôt GitHub.
-2. Vercel reconnaît Next.js : rien à configurer. Cliquer sur « Deploy ».
-3. Ensuite, chaque `git push` sur `main` redéploie le site.
-
-Tant que `NEXT_PUBLIC_SITE_OFFICIEL` n'est pas à `true`, le site affiche une mention « Maquette »
-et demande aux moteurs de recherche de ne pas l'indexer. Ne passer à `true` (Vercel, « Settings »,
-« Environment Variables », puis redéployer) qu'après l'accord d'iPropre.
 
 ## Avant une vraie mise en ligne
 
